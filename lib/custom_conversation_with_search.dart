@@ -6,7 +6,7 @@ import 'package:tencent_cloud_chat_common/tencent_cloud_chat.dart';
 import 'package:tencent_cloud_chat_conversation/tencent_cloud_chat_conversation_builders.dart';
 import 'package:tencent_cloud_chat_conversation/widgets/tencent_cloud_chat_conversation_item.dart';
 
-/// 自定义会话列表页面，包含搜索功能
+/// Custom conversation list page with search functionality
 class CustomConversationWithSearch extends StatefulWidget {
   const CustomConversationWithSearch({Key? key}) : super(key: key);
 
@@ -22,7 +22,7 @@ class _CustomConversationWithSearchState
   bool _isLoading = true;
   V2TimConversationListener? _conversationListener;
 
-  /// 创建新聊天 - 显示选项菜单
+  /// Create new chat - show options menu
   void _createNewChat(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -68,7 +68,7 @@ class _CustomConversationWithSearchState
     );
   }
 
-  /// 检查会话是否匹配搜索条件
+  /// Check if conversation matches search criteria
   bool _matchesSearch(V2TimConversation conversation) {
     if (_searchQuery.isEmpty) return true;
 
@@ -92,7 +92,7 @@ class _CustomConversationWithSearchState
     _setupConversationListener();
   }
 
-  /// 设置自定义Avatar builder - 正方形圆角样式
+  /// Setup custom avatar builder - rounded square style
   void _setupCustomAvatarBuilder() {
     TencentCloudChat.instance.dataInstance.conversation.conversationBuilder =
         TencentCloudChatConversationBuilders(
@@ -103,7 +103,7 @@ class _CustomConversationWithSearchState
           height: 48,
           margin: const EdgeInsets.only(right: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(8), // 正方形圆角
+            borderRadius: BorderRadius.circular(8), // Rounded square
             color: Colors.grey[300],
           ),
           clipBehavior: Clip.antiAlias,
@@ -135,9 +135,9 @@ class _CustomConversationWithSearchState
     super.dispose();
   }
 
-  /// 加载会话列表
+  /// Load conversation list
   void _loadConversations() async {
-    // 首先尝试从缓存获取
+    // First try to get from cache
     final cachedList =
         TencentCloudChat.instance.dataInstance.conversation.conversationList;
     if (cachedList.isNotEmpty) {
@@ -148,7 +148,7 @@ class _CustomConversationWithSearchState
       return;
     }
 
-    // 如果缓存为空，从API获取
+    // If cache is empty, fetch from API
     setState(() => _isLoading = true);
 
     final result = await TencentCloudChat.instance.chatSDKInstance.manager
@@ -167,13 +167,13 @@ class _CustomConversationWithSearchState
     }
   }
 
-  /// 设置会话监听器
+  /// Setup conversation listener
   void _setupConversationListener() {
     _conversationListener = V2TimConversationListener(
       onConversationChanged: (conversationList) {
         if (mounted) {
           setState(() {
-            // 更新或添加会话
+            // Update or add conversations
             for (var newConv in conversationList) {
               final index = _conversations.indexWhere(
                 (c) => c.conversationID == newConv.conversationID,
@@ -197,7 +197,7 @@ class _CustomConversationWithSearchState
       onConversationDeleted: (conversationIDList) {
         if (mounted) {
           setState(() {
-            // 从列表中移除被删除的会话
+            // Remove deleted conversations from list
             _conversations.removeWhere(
               (conv) => conversationIDList.contains(conv.conversationID),
             );
@@ -211,9 +211,9 @@ class _CustomConversationWithSearchState
         .addConversationListener(listener: _conversationListener!);
   }
 
-  /// 构建会话列表
+  /// Build conversation list
   Widget _buildConversationList(TencentCloudChatThemeColors colorTheme) {
-    // 在这里进行过滤
+    // Filter conversations here
     final filteredConversations =
         _conversations.where((conv) => _matchesSearch(conv)).toList();
 
@@ -229,7 +229,7 @@ class _CustomConversationWithSearchState
     }
 
     return ListView.builder(
-      padding: EdgeInsets.zero, // 移除默认padding，让列表紧贴顶部
+      padding: EdgeInsets.zero, // Remove default padding, list sticks to top
       itemCount: filteredConversations.length,
       itemBuilder: (context, index) {
         final conversation = filteredConversations[index];
@@ -275,7 +275,7 @@ class _CustomConversationWithSearchState
               ],
               elevation: 0,
             ),
-            // 搜索框 - stable with key, won't rebuild
+            // Search bar - stable with key, won't rebuild
             _SearchBarWidget(
               key: const ValueKey('search'),
               onSearchChanged: (value) {
