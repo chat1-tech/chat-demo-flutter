@@ -210,7 +210,8 @@ class _TencentCloudChatSettingTabThemeState
   Brightness skinValue = skin.first;
 
   onSkinValueChanged(Brightness value) {
-    TencentCloudChat.instance.chatController.toggleBrightnessMode(brightness: value);
+    TencentCloudChat.instance.chatController
+        .toggleBrightnessMode(brightness: value);
   }
 
   List<(String, String, Locale)> language = [

@@ -15,6 +15,8 @@ import 'package:tencent_cloud_chat_common/cross_platforms_adapter/tencent_cloud_
 import 'package:tencent_cloud_chat_common/models/tencent_cloud_chat_callbacks.dart';
 import 'package:tencent_cloud_chat_common/models/tencent_cloud_chat_models.dart';
 import 'package:tencent_cloud_chat_common/router/tencent_cloud_chat_navigator.dart';
+import 'package:tencent_cloud_chat_common/router/tencent_cloud_chat_route_names.dart';
+import 'package:tencent_cloud_chat_common/router/tencent_cloud_chat_router.dart';
 import 'package:tencent_cloud_chat_common/tencent_cloud_chat.dart';
 import 'package:tencent_cloud_chat_common/utils/tencent_cloud_chat_code_info.dart';
 import 'package:tencent_cloud_chat_common/utils/tencent_cloud_chat_utils.dart';
@@ -26,7 +28,9 @@ import 'package:tencent_cloud_chat_contact/tencent_cloud_chat_contact.dart';
 import 'package:tencent_cloud_chat_conversation/tencent_cloud_chat_conversation.dart';
 import 'package:tencent_cloud_chat_conversation/tencent_cloud_chat_conversation_tatal_unread_count.dart';
 import 'package:tencent_cloud_chat_demo/config.dart';
+import 'package:tencent_cloud_chat_demo/custom_conversation_with_search.dart';
 import 'package:tencent_cloud_chat_demo/desktop/app_layout.dart';
+import 'package:tencent_cloud_chat_demo/widgets/custom_start_c2c_chat.dart';
 import 'package:tencent_cloud_chat_demo/login/login.dart';
 import 'package:tencent_cloud_chat_demo/login/toast_utils.dart';
 import 'package:tencent_cloud_chat_demo/setting/tencent_cloud_chat_settings.dart';
@@ -128,9 +132,17 @@ class _MyHomePageState extends TencentCloudChatState<MyHomePage> {
           ///
           /// Example: For the Message component, config them as follows:
           messageConfig: TencentCloudChatMessageConfig(
-            showSelfAvatar: ({String? groupID, String? userID, String? topicID}) => true,
-            enableParseMarkdown: ({String? groupID, String? userID, String? topicID}) => true,
-            enabledGroupTypesForMessageReadReceipt: ({String? groupID, String? userID, String? topicID}) => [GroupType.Work, GroupType.Public, GroupType.Meeting, GroupType.Community],
+            showSelfAvatar:
+                ({String? groupID, String? userID, String? topicID}) => true,
+            enableParseMarkdown:
+                ({String? groupID, String? userID, String? topicID}) => true,
+            enabledGroupTypesForMessageReadReceipt:
+                ({String? groupID, String? userID, String? topicID}) => [
+              GroupType.Work,
+              GroupType.Public,
+              GroupType.Meeting,
+              GroupType.Community
+            ],
           ),
         ),
         componentBuilders: TencentCloudChatComponentBuilders(
@@ -140,8 +152,8 @@ class _MyHomePageState extends TencentCloudChatState<MyHomePage> {
           ///
           /// Example: For the Message component, config them as follows:
           messageBuilder: TencentCloudChatMessageBuilders(
-            messageNoChatBuilder: () => const TencentCloudChatMessageNoChat()
-          ),
+              messageNoChatBuilder: () =>
+                  const TencentCloudChatMessageNoChat()),
         ),
         componentEventHandlers: TencentCloudChatComponentEventHandlers(
           /// You can provide your custom event handlers for UI component-related events here.
@@ -155,7 +167,9 @@ class _MyHomePageState extends TencentCloudChatState<MyHomePage> {
                 String? userID,
                 String? groupID,
               }) async {
-                final isMobile = TencentCloudChatScreenAdapter.deviceScreenType == DeviceScreenType.mobile;
+                final isMobile =
+                    TencentCloudChatScreenAdapter.deviceScreenType ==
+                        DeviceScreenType.mobile;
                 if (!isMobile) {
                   desktopAppLayoutKey.currentState?.navigateToChat(
                     groupID: groupID,
@@ -169,8 +183,11 @@ class _MyHomePageState extends TencentCloudChatState<MyHomePage> {
             ),
           ),
           messageEventHandlers: TencentCloudChatMessageEventHandlers(
-            uiEventHandlers: TencentCloudChatMessageUIEventHandlers(onTapLink: ({required String link}) {
-              TencentCloudChatUtils.launchLink(link: "https://comm.qq.com/link_page/flutte_uikit_2.html?target=$link");
+            uiEventHandlers: TencentCloudChatMessageUIEventHandlers(
+                onTapLink: ({required String link}) {
+              TencentCloudChatUtils.launchLink(
+                  link:
+                      "https://comm.qq.com/link_page/flutte_uikit_2.html?target=$link");
               return true;
             }),
           ),
@@ -182,7 +199,9 @@ class _MyHomePageState extends TencentCloudChatState<MyHomePage> {
           onUserSigExpired: _resetSampleApp,
         ),
         onTencentCloudChatSDKFailedCallback: (apiName, code, desc) {},
-        onTencentCloudChatUIKitUserNotificationEvent: (TencentCloudChatComponentsEnum component, TencentCloudChatUserNotificationEvent event) {
+        onTencentCloudChatUIKitUserNotificationEvent:
+            (TencentCloudChatComponentsEnum component,
+                TencentCloudChatUserNotificationEvent event) {
           switch (event.eventCode) {
             default:
               TencentCloudChatDialog.showAdaptiveDialog(
@@ -213,9 +232,7 @@ class _MyHomePageState extends TencentCloudChatState<MyHomePage> {
           ),
         ),
         TencentCloudChatPluginItem(
-          name: "soundToText",
-          pluginInstance: TencentCloudChatSoundToText()
-        ),
+            name: "soundToText", pluginInstance: TencentCloudChatSoundToText()),
         TencentCloudChatPluginItem(
           name: "messageReaction",
           pluginInstance: TencentCloudChatMessageReaction(
@@ -232,6 +249,12 @@ class _MyHomePageState extends TencentCloudChatState<MyHomePage> {
           ),
         ),
       ],
+    );
+
+    // Register custom StartC2CChat widget to override the default one
+    TencentCloudChatRouter().registerRouter(
+      routeName: TencentCloudChatRouteNames.startC2CChat,
+      builder: (context) => const CustomStartC2CChat(),
     );
 
     setState(() {
@@ -252,9 +275,12 @@ class _MyHomePageState extends TencentCloudChatState<MyHomePage> {
     });
   }
 
-  void _onNotificationClicked({required String ext, String? userID, String? groupID}) {
-    debugPrint("_onNotificationClicked: $ext, userID: $userID, groupID: $groupID");
-    if (TencentCloudChatUtils.checkString(userID) != null || TencentCloudChatUtils.checkString(groupID) != null) {
+  void _onNotificationClicked(
+      {required String ext, String? userID, String? groupID}) {
+    debugPrint(
+        "_onNotificationClicked: $ext, userID: $userID, groupID: $groupID");
+    if (TencentCloudChatUtils.checkString(userID) != null ||
+        TencentCloudChatUtils.checkString(groupID) != null) {
       navigateToMessage(
         context: context,
         options: TencentCloudChatMessageOptions(
@@ -279,7 +305,7 @@ class _MyHomePageState extends TencentCloudChatState<MyHomePage> {
     ToastUtils.init(context);
     currentIndex = 0;
     pages = [
-      const TencentCloudChatConversation(),
+      const CustomConversationWithSearch(), // TencentCloudChatConversation
       const TencentCloudChatContact(),
       TencentCloudChatSettings(
         onLogOut: () => _resetSampleApp(
@@ -370,8 +396,10 @@ class _MyHomePageState extends TencentCloudChatState<MyHomePage> {
                     ),
                     label: tL10n.chats,
                   ),
-                  BottomNavigationBarItem(icon: const Icon(Icons.contacts), label: tL10n.contacts),
-                  BottomNavigationBarItem(icon: const Icon(Icons.settings), label: tL10n.settings),
+                  BottomNavigationBarItem(
+                      icon: const Icon(Icons.contacts), label: tL10n.contacts),
+                  BottomNavigationBarItem(
+                      icon: const Icon(Icons.settings), label: tL10n.settings),
                 ],
               ),
               body: pages[currentIndex],
